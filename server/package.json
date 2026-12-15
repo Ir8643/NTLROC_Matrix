@@ -1,0 +1,24 @@
+{
+  "name": "@ntlroc/server",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "test": "jest",
+    "test:unit": "jest tests/unit",
+    "migrate": "node scripts/migrate.js",
+    "import": "node scripts/import.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "maxWorkers": 1
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

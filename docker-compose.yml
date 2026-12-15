@@ -1,0 +1,18 @@
+# Local services for development: Postgres for data and the audit log, Redis for sessions and live activity.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ntlroc
+      POSTGRES_PASSWORD: ntlroc
+      POSTGRES_DB: ntlroc
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+volumes:
+  pgdata:

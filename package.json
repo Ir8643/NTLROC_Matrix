@@ -1,0 +1,11 @@
+{
+  "name": "ntlroc-matrix",
+  "private": true,
+  "description": "Test tracking for NTLROC VRS and IP CTS testing",
+  "workspaces": ["server"],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "migrate": "npm run migrate -w server",
+    "import": "npm run import -w server --"
+  }
+}
