@@ -7,7 +7,7 @@ Planned stack: React + MUI client, Express API (routes, services, data access), 
 ## Status
 
 - [x] Step 1: data model and spreadsheet import
-- [ ] Step 2: scaffold the API and client tiers
+- [x] Step 2: scaffold the API and client tiers
 - [ ] Step 3: features (new matrix, assignments and results, live board, versions, people, audit history)
 - [ ] Step 4: demo-ready prototype
 
@@ -36,6 +36,21 @@ cp .env.example .env          # then export the variables, or set them in your s
 npm install
 npm run migrate
 npm test
+
+npm run dev                   # API on :4000, client on http://localhost:5173
+```
+
+## Layout
+
+```
+server/   Express API
+  src/routes/        HTTP layer: parse the request, call a service, send JSON
+  src/services/      Rules: validation, permissions, shaping results
+  src/repositories/  SQL only
+  src/import/        Spreadsheet importer
+  db/migrations/     Schema, applied in name order by `npm run migrate`
+  tests/             unit/ (no database), integration/ and api/ (real Postgres and Redis)
+client/   React + MUI (Vite), tests with Vitest and React Testing Library
 ```
 
 ## Importing existing sheets

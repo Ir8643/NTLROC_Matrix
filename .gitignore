@@ -4,3 +4,4 @@ coverage/
 *.log
 # Real exports from Drive stay out of git
 data/
+client/dist/
