@@ -59,6 +59,7 @@ test('the stream pushes a message when activity changes', async () => {
   const { port } = server.address();
   const { cookie } = tony;
 
+  let started = null;
   const received = new Promise((resolve, reject) => {
     const req = http.get({ port, path: '/api/activity/stream', headers: { cookie } }, (res) => {
       expect(res.headers['content-type']).toMatch(/text\/event-stream/);
@@ -66,7 +67,7 @@ test('the stream pushes a message when activity changes', async () => {
       res.on('data', (chunk) => {
         buffer += chunk;
         if (buffer.includes('event: ready')) {
-          carly.agent.post('/api/activity').send({ scenarioId: scenarios[2].id }).catch(reject);
+          started ||= carly.agent.post('/api/activity').send({ scenarioId: scenarios[2].id }).then((r) => r);
         }
         if (buffer.includes('event: activity')) {
           req.destroy();
@@ -78,6 +79,7 @@ test('the stream pushes a message when activity changes', async () => {
   });
 
   await expect(received).resolves.toMatch(/event: activity\ndata: \{.*"user":"Carly"/);
+  expect((await started).status).toBe(204);
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
 }, 10000);

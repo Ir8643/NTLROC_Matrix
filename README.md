@@ -8,8 +8,20 @@ Planned stack: React + MUI client, Express API (routes, services, data access), 
 
 - [x] Step 1: data model and spreadsheet import
 - [x] Step 2: scaffold the API and client tiers
-- [ ] Step 3: features (new matrix, assignments and results, live board, versions, people, audit history)
-- [ ] Step 4: demo-ready prototype
+- [x] Step 3: features (new matrix, assignments and results, live board, versions, people, audit history)
+- [x] Step 4: demo-ready prototype
+
+## What it does
+
+- **Cycles**: one card per test period with progress (done, failed, left).
+- **New matrix**: pick endpoints and P2P/VM; every caller/callee pair is generated. Copying from the last cycle keeps its out-of-scope pairs and app versions, so a new period takes a minute instead of rebuilding a sheet.
+- **Scenarios**: filter by untested, passed, failed, out of scope or "assigned to me", search by endpoint, claim a scenario, and record a result as a P/F string (FPP = failed once, then passed twice). Pass and fail counts are computed for you, and every attempt is kept.
+- **Versions**: current app or firmware version per endpoint for the cycle, with the previous value and who changed it.
+- **Activity**: who is testing what right now (the ▶ button on a scenario), today's counts and recent results. Updates live over server-sent events backed by a Redis channel.
+- **People**: admins add people, set initials (used in the VRS sheets), make admins and deactivate.
+- **Audit log**: every change with who, when and the old and new values, written by a database trigger so imports and app changes are both covered.
+
+Sign-in is "pick your name", meant for a lab PC on the team's own network. Add passwords or RIT single sign-on before putting it anywhere wider.
 
 ## Data model
 
@@ -37,8 +49,16 @@ npm install
 npm run migrate
 npm test
 
+npm run add-user -- "Your Name" --initials AB --admin   # first admin
 npm run dev                   # API on :4000, client on http://localhost:5173
 ```
+
+### Try it with real data
+
+1. In Drive, open `RIT_LongFormTable_SeptDec_Matrix_09142026`, then File > Download > Microsoft Excel (.xlsx). Put it in `data/` (git ignores that folder).
+2. `npm run import -- vrs --cycle SeptDec2026 --file data/RIT_LongFormTable_SeptDec_Matrix_09142026.xlsx`
+3. Optionally the same for an IP CTS sheet: `npm run import -- ipcts --cycle "Dec 2026" --file data/RIT_NTID_Dec14_Complete.xlsx`
+4. `npm run dev`, open http://localhost:5173, pick your name, and on Cycles choose **New cycle**, select all endpoints and copy from SeptDec2026.
 
 ## Layout
 
@@ -71,3 +91,10 @@ npm run import -- ipcts --cycle "Dec 2026" --file ~/Downloads/RIT_NTID_Dec14_Com
 People are matched by name or initials. The VRS sheets use initials (`TE`) and the IP CTS sheets use first names (`Tony`), so fill in each person's full name on their user record to link the two.
 
 Real exports are not committed: keep them in `data/`, which git ignores.
+
+## Not done yet
+
+- Entering IP CTS test calls in the app (they import and count toward progress, but there is no entry screen yet).
+- Real authentication.
+- Linking a failure to the issue-reporting template.
+- Exporting a cycle back to the long-form sheet layout for leadership.

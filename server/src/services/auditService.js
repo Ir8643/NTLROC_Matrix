@@ -23,13 +23,15 @@ function createAuditService({ pool }) {
         before: num(query.before, 'before'),
         limit,
       });
-      const entries = rows.map(({ oldData, newData, ...e }) => ({
+      const entries = rows.map(({ oldData, newData, firstId, ...e }) => ({
         ...e,
         id: Number(e.id),
-        changes: diff(oldData, newData),
-        data: newData || oldData,
+        changes: e.count === 1 ? diff(oldData, newData) : [],
+        data: e.count === 1 ? newData || oldData : null,
+        firstId: Number(firstId),
       }));
-      return { entries, nextBefore: entries.length === limit ? entries[entries.length - 1].id : null };
+      const last = entries[entries.length - 1];
+      return { entries, nextBefore: entries.length === limit ? last.firstId : null };
     },
   };
 }

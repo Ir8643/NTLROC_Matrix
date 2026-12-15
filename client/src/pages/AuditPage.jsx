@@ -12,11 +12,16 @@ const TABLES = {
   endpoints: 'Endpoints',
   users: 'People',
   ipcts_test_calls: 'IP CTS calls',
+  ipcts_services: 'IP CTS services',
 };
 
 const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : String(v));
 
 function describe(entry) {
+  if (entry.count > 1) {
+    const verb = { INSERT: 'Added', UPDATE: 'Changed', DELETE: 'Removed' }[entry.action];
+    return [`${verb} ${entry.count.toLocaleString()} ${(TABLES[entry.table] || entry.table).toLowerCase()} in one go`];
+  }
   if (entry.action === 'UPDATE') return entry.changes.map((c) => `${c.field}: ${fmt(c.from)} → ${fmt(c.to)}`);
   const d = entry.data || {};
   const verb = entry.action === 'INSERT' ? 'Added' : 'Removed';
@@ -77,7 +82,7 @@ export function AuditPage() {
               <TableRow key={e.id}>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{new Date(e.changedAt).toLocaleString()}</TableCell>
                 <TableCell>{e.actor || <Typography variant="body2" color="text.secondary">import</Typography>}</TableCell>
-                <TableCell><Chip size="small" variant="outlined" label={`${TABLES[e.table] || e.table} #${e.recordId}`} /></TableCell>
+                <TableCell><Chip size="small" variant="outlined" label={e.count > 1 ? TABLES[e.table] || e.table : `${TABLES[e.table] || e.table} #${e.recordId}`} /></TableCell>
                 <TableCell>{describe(e).map((line) => <div key={line}>{line}</div>)}</TableCell>
               </TableRow>
             ))}

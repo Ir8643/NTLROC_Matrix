@@ -28,7 +28,7 @@ function createActivityRepository(db) {
       const { rows } = await db.query(`
         SELECT u.name, u.initials, count(*)::int AS results
         FROM vrs_results r JOIN users u ON u.id = r.tester_id
-        WHERE r.created_at >= date_trunc('day', now())
+        WHERE r.test_date = current_date
         GROUP BY u.id ORDER BY results DESC, u.name`);
       return rows;
     },

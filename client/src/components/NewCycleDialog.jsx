@@ -59,7 +59,7 @@ export function NewCycleDialog({ cycles, onClose }) {
             <ToggleButton value="VRS">VRS</ToggleButton>
             <ToggleButton value="IPCTS">IP CTS</ToggleButton>
           </ToggleButtonGroup>
-          <TextField label="Name" placeholder="e.g. JanApr2027" value={form.name} onChange={(e) => set('name')(e.target.value)} autoFocus />
+          <TextField label="Name" helperText="e.g. JanApr2027" value={form.name} onChange={(e) => set('name')(e.target.value)} autoFocus />
           <Stack direction="row" spacing={2}>
             <TextField label="Start date" type="date" value={form.startDate} onChange={(e) => set('startDate')(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
             <TextField label="End date" type="date" value={form.endDate} onChange={(e) => set('endDate')(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
@@ -88,7 +88,7 @@ export function NewCycleDialog({ cycles, onClose }) {
                 getOptionLabel={(e) => e.label}
                 value={selected}
                 onChange={(e, value) => set('endpointIds')(value.map((v) => v.id))}
-                renderInput={(params) => <TextField {...params} label="Pick endpoints" />}
+                renderInput={(params) => <TextField {...params} label="Pick endpoints" slotProps={{ ...params.slotProps, inputLabel: { ...params.slotProps?.inputLabel, shrink: true } }} />}
                 limitTags={6}
               />
               <Typography variant="body2" color="text.secondary">
