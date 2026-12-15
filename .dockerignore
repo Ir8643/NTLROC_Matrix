@@ -1,0 +1,9 @@
+**/node_modules
+**/coverage
+client/dist
+data
+.env
+.git
+*.png
+*.log
+dump.rdb

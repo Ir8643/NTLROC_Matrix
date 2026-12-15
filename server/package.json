@@ -10,7 +10,8 @@
     "import": "node scripts/import.js",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "add-user": "node scripts/add-user.js"
+    "add-user": "node scripts/add-user.js",
+    "seed-demo": "node scripts/seed-demo.js"
   },
   "jest": {
     "testEnvironment": "node",
