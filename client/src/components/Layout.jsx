@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { AppBar, Box, Button, Container, Toolbar, Typography } from '@mui/material';
+import { useAuth } from '../auth';
 
 const links = [
   { to: '/cycles', label: 'Cycles' },
@@ -9,6 +10,7 @@ const links = [
 ];
 
 export function Layout() {
+  const { user, signOut } = useAuth();
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="static" color="secondary">
@@ -20,9 +22,12 @@ export function Layout() {
               {l.label}
             </Button>
           ))}
+          <Box sx={{ flexGrow: 1 }} />
+          <Typography variant="body2">{user.name}</Typography>
+          <Button color="inherit" size="small" onClick={signOut}>Sign out</Button>
         </Toolbar>
       </AppBar>
-      <Container sx={{ py: 4 }}>
+      <Container maxWidth="xl" sx={{ py: 4 }}>
         <Outlet />
       </Container>
     </Box>

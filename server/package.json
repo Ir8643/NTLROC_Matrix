@@ -9,7 +9,8 @@
     "migrate": "node scripts/migrate.js",
     "import": "node scripts/import.js",
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "add-user": "node scripts/add-user.js"
   },
   "jest": {
     "testEnvironment": "node",

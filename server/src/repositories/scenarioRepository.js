@@ -1,19 +1,29 @@
 function createScenarioRepository(db) {
   return {
     // Creates every ordered caller/callee pair. With copyScopeFrom, a pair that existed in
-    // that cycle keeps its in-scope flag; new pairs start in scope.
+    // that cycle keeps its in-scope flag; a pair of two endpoints that were both in that cycle
+    // but never paired was out of scope there (imports only hold in-scope pairs); a pair
+    // with a new endpoint starts in scope.
     async generate({ cycleId, kinds, endpointIds, copyScopeFrom }) {
       const { rowCount } = await db.query(`
+        WITH source_endpoints AS (
+          SELECT caller_endpoint_id AS id FROM vrs_scenarios WHERE cycle_id = $4
+          UNION SELECT callee_endpoint_id FROM vrs_scenarios WHERE cycle_id = $4
+        )
         INSERT INTO vrs_scenarios (cycle_id, kind, caller_endpoint_id, callee_endpoint_id, in_scope, sort_order)
         SELECT $1, k.kind, caller.id, callee.id,
-               coalesce(prev.in_scope, true),
+               CASE WHEN prev.id IS NOT NULL THEN prev.in_scope
+                    WHEN known_caller.id IS NOT NULL AND known_callee.id IS NOT NULL THEN false
+                    ELSE true END,
                row_number() OVER (PARTITION BY k.kind ORDER BY caller.ord, callee.ord)
         FROM unnest($2::text[]) AS k(kind)
         CROSS JOIN unnest($3::int[]) WITH ORDINALITY AS caller(id, ord)
         CROSS JOIN unnest($3::int[]) WITH ORDINALITY AS callee(id, ord)
         LEFT JOIN vrs_scenarios prev
           ON prev.cycle_id = $4 AND prev.kind = k.kind
-         AND prev.caller_endpoint_id = caller.id AND prev.callee_endpoint_id = callee.id`,
+         AND prev.caller_endpoint_id = caller.id AND prev.callee_endpoint_id = callee.id
+        LEFT JOIN source_endpoints known_caller ON known_caller.id = caller.id
+        LEFT JOIN source_endpoints known_callee ON known_callee.id = callee.id`,
       [cycleId, kinds, endpointIds, copyScopeFrom || null]);
       return rowCount;
     },

@@ -74,6 +74,22 @@ describe('creating a new matrix', () => {
     expect(versions.body.find((v) => v.endpoint.id === d.id)).toMatchObject({ version: null });
   });
 
+  test('pairs missing from the source cycle stay out of scope unless an endpoint is new', async () => {
+    // Imported cycles only hold the in-scope pairs, so a pair between two known endpoints
+    // that is absent from the source was out of scope there.
+    await ctx.pool.query('DELETE FROM vrs_scenarios WHERE cycle_id = $1 AND caller_endpoint_id = $2 AND callee_endpoint_id = $3', [first.id, a.id, b.id]);
+    const e = await addEndpoint({ provider: 'Purple', product: 'P70' });
+    const res = await admin.agent.post('/api/cycles').send({
+      name: 'Sparse', program: 'VRS', kinds: ['P2P'], endpointIds: [a.id, b.id, e.id], copyScopeFrom: first.id,
+    });
+    const scenarios = (await admin.agent.get(`/api/cycles/${res.body.id}/scenarios`)).body;
+    const scope = (x, y) => scenarios.find((s) => s.caller.id === x.id && s.callee.id === y.id).inScope;
+    expect(scope(a, b)).toBe(false); // missing from the source
+    expect(scope(b, a)).toBe(true); // in scope in the source
+    expect(scope(a, a)).toBe(false); // out of scope in the source
+    expect(scope(a, e)).toBe(true); // new endpoint
+  });
+
   test('rejects bad input and non-admins', async () => {
     expect((await tester.agent.post('/api/cycles').send({ name: 'X', program: 'VRS', kinds: ['P2P'], endpointIds: [a.id] })).status).toBe(403);
     expect((await admin.agent.post('/api/cycles').send({ name: 'JanApr2027', program: 'VRS', kinds: ['P2P'], endpointIds: [a.id] })).status).toBe(409);
