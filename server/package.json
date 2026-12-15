@@ -1,0 +1,30 @@
+{
+  "name": "@ntlroc/server",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "test": "jest",
+    "test:unit": "jest tests/unit",
+    "migrate": "node scripts/migrate.js",
+    "import": "node scripts/import.js",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "add-user": "node scripts/add-user.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "maxWorkers": 1
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "redis": "^6.4.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
+  }
+}
