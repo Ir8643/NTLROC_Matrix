@@ -1,4 +1,7 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Keep DATE columns as 'YYYY-MM-DD' strings instead of shifting them into a time zone.
+types.setTypeParser(1082, (value) => value);
 
 function createPool(connectionString = process.env.DATABASE_URL) {
   if (!connectionString) throw new Error('DATABASE_URL is not set');

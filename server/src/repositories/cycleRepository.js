@@ -39,6 +39,23 @@ function createCycleRepository(db) {
       const { rows } = await db.query(`${CYCLE_WITH_PROGRESS} ORDER BY c.name`);
       return rows;
     },
+    async create({ name, program, startDate, endDate }) {
+      const { rows } = await db.query(
+        'INSERT INTO test_cycles (name, program, start_date, end_date) VALUES ($1, $2, $3, $4) RETURNING id',
+        [name, program, startDate, endDate]);
+      return rows[0].id;
+    },
+    async update(id, changes) {
+      const columns = { name: 'name', status: 'status', startDate: 'start_date', endDate: 'end_date' };
+      const keys = Object.keys(changes);
+      const sets = keys.map((k, i) => `${columns[k]} = $${i + 2}`).join(', ');
+      const { rowCount } = await db.query(`UPDATE test_cycles SET ${sets} WHERE id = $1`, [id, ...keys.map((k) => changes[k])]);
+      return rowCount > 0;
+    },
+    async exists(id) {
+      const { rows } = await db.query('SELECT program FROM test_cycles WHERE id = $1', [id]);
+      return rows[0] || null;
+    },
     async findById(id) {
       const { rows } = await db.query(`${CYCLE_WITH_PROGRESS} WHERE c.id = $1`, [id]);
       return rows[0] || null;

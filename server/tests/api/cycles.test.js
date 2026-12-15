@@ -1,10 +1,12 @@
 const request = require('supertest');
-const { testContext } = require('../helpers/app');
+const { testContext, signedInAgent } = require('../helpers/app');
 const { importVrsCycle, importIpctsCalls } = require('../../src/import/importer');
 
 let ctx;
+let agent;
 beforeAll(async () => {
   ctx = await testContext();
+  ({ agent } = await signedInAgent(ctx, { role: 'tester' }));
   const a = { provider: 'Purple', product: 'OneVP', os: null, browser: null };
   const b = { provider: 'Tive', product: null, os: 'iOS', browser: null };
   const c = { provider: 'ZVRS', product: 'OneVP', os: null, browser: null };
@@ -36,7 +38,7 @@ beforeAll(async () => {
 afterAll(async () => { await ctx.close(); });
 
 test('GET /api/cycles lists cycles with their progress', async () => {
-  const res = await request(ctx.app).get('/api/cycles');
+  const res = await agent.get('/api/cycles');
   expect(res.status).toBe(200);
   expect(res.body).toEqual([
     expect.objectContaining({ name: 'Dec 2026', program: 'IPCTS', status: 'active',
@@ -47,12 +49,16 @@ test('GET /api/cycles lists cycles with their progress', async () => {
 });
 
 test('GET /api/cycles/:id returns one cycle, and 404 for an unknown id', async () => {
-  const list = await request(ctx.app).get('/api/cycles');
+  const list = await agent.get('/api/cycles');
   const vrs = list.body.find((c) => c.program === 'VRS');
-  const res = await request(ctx.app).get(`/api/cycles/${vrs.id}`);
+  const res = await agent.get(`/api/cycles/${vrs.id}`);
   expect(res.status).toBe(200);
   expect(res.body.name).toBe('SeptDec2026');
 
-  expect((await request(ctx.app).get('/api/cycles/99999')).status).toBe(404);
-  expect((await request(ctx.app).get('/api/cycles/abc')).status).toBe(400);
+  expect((await agent.get('/api/cycles/99999')).status).toBe(404);
+  expect((await agent.get('/api/cycles/abc')).status).toBe(400);
+});
+
+test('cycles need a session', async () => {
+  expect((await request(ctx.app).get('/api/cycles')).status).toBe(401);
 });
