@@ -1,7 +1,6 @@
 const { readWorkbook } = require('./workbook');
 const { parseVrsLongFormRows } = require('./vrsLongForm');
 const { parseIpctsRows } = require('./ipctsSheet');
-const { importVrsCycle, importIpctsCalls } = require('./importer');
 
 function vrsKindForSheet(name) {
   if (/\bP2P\b/i.test(name)) return 'P2P';
@@ -9,9 +8,12 @@ function vrsKindForSheet(name) {
   return null;
 }
 
+// Reads spreadsheet exports and hands the parsed rows to the business layer's
+// import manager (business.imports), which does the saving.
+
 // Imports a VRS long-form workbook (.xlsx with "P2P ..." and "VM ..." sheets)
 // or a single-sheet .csv export, for which `kind` must be given.
-async function importVrsFile(pool, { file, cycleName, kind = null, actorId = null }) {
+async function importVrsFile(imports, { file, cycleName, kind = null, actorId = null }) {
   const workbook = await readWorkbook(file);
   const names = Object.keys(workbook);
   const sheets = [];
@@ -30,12 +32,12 @@ async function importVrsFile(pool, { file, cycleName, kind = null, actorId = nul
     scenarios.push(...parsed.scenarios);
   }
 
-  const summary = await importVrsCycle(pool, { cycleName, scenarios, actorId });
+  const summary = await imports.vrsCycle({ cycleName, scenarios, actorId });
   return { sheets, summary };
 }
 
 // Imports every sheet of an IP CTS workbook whose header has a "Test Call #" column.
-async function importIpctsFile(pool, { file, cycleName, actorId = null }) {
+async function importIpctsFile(imports, { file, cycleName, actorId = null }) {
   const workbook = await readWorkbook(file);
   const sheets = [];
   const calls = [];
@@ -47,7 +49,7 @@ async function importIpctsFile(pool, { file, cycleName, actorId = null }) {
     calls.push(...parsed.calls);
   }
 
-  const summary = await importIpctsCalls(pool, { cycleName, calls, actorId });
+  const summary = await imports.ipctsCalls({ cycleName, calls, actorId });
   return { sheets, summary };
 }
 

@@ -4,7 +4,9 @@
 //   npm run import -- vrs   --cycle SeptDec2026 --file path/to/P2P.csv --kind P2P
 //   npm run import -- ipcts --cycle "Dec 2026" --file path/to/RIT_NTID_Dec14_Complete.xlsx
 const { parseArgs } = require('util');
-const { createPool } = require('../src/db/pool');
+const { createPool } = require('../src/dal/db');
+const { createDataAccess } = require('../src/dal');
+const { createBusiness } = require('../src/business');
 const { importVrsFile, importIpctsFile } = require('../src/import');
 
 const USAGE = 'Usage: npm run import -- <vrs|ipcts> --cycle <name> --file <path.xlsx|path.csv> [--kind P2P|VM]';
@@ -29,10 +31,11 @@ function printReport({ sheets, summary }) {
   }
   const pool = createPool();
   try {
+    const { imports } = createBusiness(createDataAccess({ pool }));
     const options = { file: values.file, cycleName: values.cycle };
     const report = program === 'vrs'
-      ? await importVrsFile(pool, { ...options, kind: values.kind ? values.kind.toUpperCase() : null })
-      : await importIpctsFile(pool, options);
+      ? await importVrsFile(imports, { ...options, kind: values.kind ? values.kind.toUpperCase() : null })
+      : await importIpctsFile(imports, options);
     printReport(report);
   } finally {
     await pool.end();

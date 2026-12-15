@@ -1,4 +1,4 @@
-const { parseCallResults } = require('../../src/import/callResults');
+const { parseCallResults } = require('../../src/business/domain/callResults');
 
 describe('parseCallResults', () => {
   test('counts passes and failures from a P/F string', () => {

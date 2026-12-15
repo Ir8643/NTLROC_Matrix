@@ -1,5 +1,5 @@
 const { freshDatabase } = require('../helpers/db');
-const { importVrsCycle, importIpctsCalls } = require('../../src/import/importer');
+const { businessFor } = require('../helpers/business');
 
 let pool;
 beforeAll(async () => { pool = await freshDatabase(); });
@@ -24,7 +24,7 @@ async function count(table) {
 
 describe('importVrsCycle', () => {
   test('creates the cycle, endpoints, scenarios, results and testers', async () => {
-    const summary = await importVrsCycle(pool, { cycleName: 'SeptDec2026', scenarios: vrsScenarios });
+    const summary = await businessFor(pool).imports.vrsCycle({ cycleName: 'SeptDec2026', scenarios: vrsScenarios });
     expect(summary).toEqual({ cycleId: expect.any(Number), endpoints: 3, scenarios: 3, results: 2, newUsers: ['IR', 'TE'] });
 
     const { rows } = await pool.query(`
@@ -44,20 +44,20 @@ describe('importVrsCycle', () => {
 
   test('importing the same sheet again adds nothing', async () => {
     const before = await Promise.all(['endpoints', 'vrs_scenarios', 'vrs_results', 'users'].map(count));
-    const summary = await importVrsCycle(pool, { cycleName: 'SeptDec2026', scenarios: vrsScenarios });
+    const summary = await businessFor(pool).imports.vrsCycle({ cycleName: 'SeptDec2026', scenarios: vrsScenarios });
     expect(summary).toMatchObject({ endpoints: 0, scenarios: 0, results: 0, newUsers: [] });
     expect(await Promise.all(['endpoints', 'vrs_scenarios', 'vrs_results', 'users'].map(count))).toEqual(before);
   });
 
   test('a later export adds only the new results', async () => {
     const later = [{ ...vrsScenarios[1], result: { tester: 'TE', testDate: '2026-10-20', finalDisposition: 'P', callResults: 'P', notes: null } }];
-    const summary = await importVrsCycle(pool, { cycleName: 'SeptDec2026', scenarios: later });
+    const summary = await businessFor(pool).imports.vrsCycle({ cycleName: 'SeptDec2026', scenarios: later });
     expect(summary).toMatchObject({ scenarios: 0, results: 1 });
   });
 
   test('records the importing user in the audit log', async () => {
     const { rows: [admin] } = await pool.query("INSERT INTO users (name, initials, role) VALUES ('Enzo Admin', 'EA', 'admin') RETURNING id");
-    await importVrsCycle(pool, { cycleName: 'JanApr2027', scenarios: vrsScenarios.slice(0, 1), actorId: admin.id });
+    await businessFor(pool).imports.vrsCycle({ cycleName: 'JanApr2027', scenarios: vrsScenarios.slice(0, 1), actorId: admin.id });
     const { rows } = await pool.query("SELECT count(*)::int AS n FROM audit_log WHERE table_name = 'vrs_scenarios' AND actor_id = $1", [admin.id]);
     expect(rows[0].n).toBe(1);
   });
@@ -77,7 +77,7 @@ describe('importIpctsCalls', () => {
     // VRS sheets use initials and IP CTS sheets use first names; once someone's full name
     // is filled in on their user record, both sheets resolve to the same person.
     await pool.query("UPDATE users SET name = 'Tony' WHERE initials = 'TE'");
-    const summary = await importIpctsCalls(pool, { cycleName: 'Dec 2026', calls });
+    const summary = await businessFor(pool).imports.ipctsCalls({ cycleName: 'Dec 2026', calls });
     expect(summary).toEqual({ cycleId: expect.any(Number), calls: 2, updated: 0, services: 1, newUsers: ['Adam', 'Alexis', 'Innocenzio'] });
 
     const { rows } = await pool.query(`
@@ -92,7 +92,7 @@ describe('importIpctsCalls', () => {
 
   test('re-importing updates changed calls instead of duplicating them', async () => {
     const changed = [{ ...calls[0], callStatus: 'bad', issue: 'Captions lagged' }, calls[1]];
-    const summary = await importIpctsCalls(pool, { cycleName: 'Dec 2026', calls: changed });
+    const summary = await businessFor(pool).imports.ipctsCalls({ cycleName: 'Dec 2026', calls: changed });
     expect(summary).toMatchObject({ calls: 0, updated: 1, services: 0, newUsers: [] });
     const { rows } = await pool.query('SELECT call_status, issue FROM ipcts_test_calls WHERE test_call_number = 143000');
     expect(rows[0]).toEqual({ call_status: 'bad', issue: 'Captions lagged' });

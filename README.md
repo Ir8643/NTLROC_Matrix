@@ -2,7 +2,7 @@
 
 A web app for tracking NTLROC's VRS interoperability and IP CTS test calls, replacing the Google Sheets matrices.
 
-Planned stack: React + MUI client, Express API (routes, services, data access), PostgreSQL for data and the audit trail, Redis for sessions and the live "who's testing what" board. Built test-first with Jest.
+Planned stack: React + MUI client, Express API split into a service layer, business layer and data access layer, PostgreSQL for data and the audit trail, Redis for sessions and the live "who's testing what" board. Built test-first with Jest.
 
 ## Status
 
@@ -63,13 +63,19 @@ npm run dev                   # API on :4000, client on http://localhost:5173
 ## Layout
 
 ```
-server/   Express API
-  src/routes/        HTTP layer: parse the request, call a service, send JSON
-  src/services/      Rules: validation, permissions, shaping results
-  src/repositories/  SQL only
-  src/import/        Spreadsheet importer
+server/   Express API, in three layers. Each layer only calls the one below it.
+  src/service/       Service layer (HTTP): routes and middleware. Reads the request, calls the
+                     business layer, maps its errors to status codes, sends JSON. No SQL, Redis or rules.
+  src/business/      Business layer: validation, permissions (who may do what), workflows such as
+                     generating a new matrix, and domain rules (endpoint labels, P/F call strings).
+                     Knows nothing about HTTP, SQL or Redis; it is handed the data access layer.
+  src/dal/           Data access layer: Postgres repositories (SQL only), Redis stores for
+                     sessions and live activity, transactions, and DB error translation.
+  src/common/        Error types shared by all layers (validation, not_found, conflict, ...)
+  src/app.js         Wires them together: dal -> business -> service
+  src/import/        Spreadsheet reader; hands parsed rows to the business layer's import manager
   db/migrations/     Schema, applied in name order by `npm run migrate`
-  tests/             unit/ (no database), integration/ and api/ (real Postgres and Redis)
+  tests/             unit/ (no database; layers.test.js fails if a layer reaches past the one below), integration/ and api/ (real Postgres and Redis)
 client/   React + MUI (Vite), tests with Vitest and React Testing Library
 ```
 

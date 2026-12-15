@@ -3,6 +3,7 @@ const os = require('os');
 const path = require('path');
 const ExcelJS = require('exceljs');
 const { freshDatabase } = require('../helpers/db');
+const { businessFor } = require('../helpers/business');
 const { importVrsFile, importIpctsFile } = require('../../src/import');
 
 let pool;
@@ -31,7 +32,7 @@ test('imports the P2P and VM sheets of a long-form workbook and ignores the rest
   const file = path.join(dir, 'long.xlsx');
   await wb.xlsx.writeFile(file);
 
-  const report = await importVrsFile(pool, { file, cycleName: 'SeptDec2026' });
+  const report = await importVrsFile(businessFor(pool).imports, { file, cycleName: 'SeptDec2026' });
   expect(report.sheets).toEqual([
     { sheet: 'P2P RIT', kind: 'P2P', rows: 1, errors: [{ row: 3, message: expect.stringMatching(/bad label/) }] },
     { sheet: 'VM RIT', kind: 'VM', rows: 1, errors: [{ row: 3, message: expect.stringMatching(/bad label/) }] },
@@ -42,8 +43,8 @@ test('imports the P2P and VM sheets of a long-form workbook and ignores the rest
 test('a single-sheet .csv export needs the kind to be given', async () => {
   const file = path.join(dir, 'export.csv');
   fs.writeFileSync(file, `${vrsHeader.join(',')}\nRIT,S,Q4,Tive (None / iOS / None),Purple (OneVP / None / None),IR,10/16/2026,P,P,1,0,1,,1\n`);
-  await expect(importVrsFile(pool, { file, cycleName: 'SeptDec2026' })).rejects.toThrow(/--kind/);
-  const report = await importVrsFile(pool, { file, cycleName: 'SeptDec2026', kind: 'VM' });
+  await expect(importVrsFile(businessFor(pool).imports, { file, cycleName: 'SeptDec2026' })).rejects.toThrow(/--kind/);
+  const report = await importVrsFile(businessFor(pool).imports, { file, cycleName: 'SeptDec2026', kind: 'VM' });
   expect(report.summary).toMatchObject({ scenarios: 1, results: 1 });
 });
 
@@ -62,7 +63,7 @@ test('imports every IP CTS clip sheet in a workbook', async () => {
   const file = path.join(dir, 'ipcts.xlsx');
   await wb.xlsx.writeFile(file);
 
-  const report = await importIpctsFile(pool, { file, cycleName: 'Dec 2026' });
+  const report = await importIpctsFile(businessFor(pool).imports, { file, cycleName: 'Dec 2026' });
   expect(report.sheets.map((s) => [s.sheet, s.rows])).toEqual([['143 ASL Interpret', 1], ['144 Weather', 1]]);
   expect(report.summary).toMatchObject({ calls: 2, services: 1 });
 });

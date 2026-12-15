@@ -1,6 +1,6 @@
 const { freshDatabase } = require('../helpers/db');
-const { migrate } = require('../../src/db/migrate');
-const { withTransaction } = require('../../src/db/pool');
+const { migrate } = require('../../src/dal/migrate');
+const { withTransaction } = require('../../src/dal/db');
 
 let pool;
 beforeAll(async () => { pool = await freshDatabase(); });

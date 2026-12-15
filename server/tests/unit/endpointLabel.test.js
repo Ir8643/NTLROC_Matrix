@@ -1,4 +1,4 @@
-const { parseEndpointLabel, formatEndpointLabel } = require('../../src/import/endpointLabel');
+const { parseEndpointLabel, formatEndpointLabel } = require('../../src/business/domain/endpointLabel');
 
 describe('parseEndpointLabel', () => {
   test('splits provider, product, OS and browser', () => {

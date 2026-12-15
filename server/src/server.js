@@ -1,5 +1,5 @@
 const { createClient } = require('redis');
-const { createPool } = require('./db/pool');
+const { createPool } = require('./dal/db');
 const { createApp } = require('./app');
 
 async function main() {

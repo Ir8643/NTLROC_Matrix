@@ -1,5 +1,5 @@
-const { parseEndpointLabel } = require('./endpointLabel');
-const { parseCallResults } = require('./callResults');
+const { parseEndpointLabel } = require('../business/domain/endpointLabel');
+const { parseCallResults } = require('../business/domain/callResults');
 const { text, textOrNull, parseUsDate, getter } = require('./cells');
 
 // Parses rows from the VRS long-form table ("P2P RIT" and "VM RIT" sheets).

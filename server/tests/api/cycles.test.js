@@ -1,6 +1,6 @@
 const request = require('supertest');
 const { testContext, signedInAgent } = require('../helpers/app');
-const { importVrsCycle, importIpctsCalls } = require('../../src/import/importer');
+const { businessFor } = require('../helpers/business');
 
 let ctx;
 let agent;
@@ -11,7 +11,7 @@ beforeAll(async () => {
   const b = { provider: 'Tive', product: null, os: 'iOS', browser: null };
   const c = { provider: 'ZVRS', product: 'OneVP', os: null, browser: null };
   const result = (disposition, calls) => ({ tester: 'TE', testDate: '2026-10-15', finalDisposition: disposition, callResults: calls, notes: null });
-  await importVrsCycle(ctx.pool, {
+  await businessFor(ctx.pool).imports.vrsCycle({
     cycleName: 'SeptDec2026',
     scenarios: [
       { kind: 'P2P', caller: a, callee: b, result: result('P', 'P') },
@@ -21,12 +21,12 @@ beforeAll(async () => {
     ],
   });
   // A retest that passed: the latest result is what counts.
-  await importVrsCycle(ctx.pool, {
+  await businessFor(ctx.pool).imports.vrsCycle({
     cycleName: 'SeptDec2026',
     scenarios: [{ kind: 'P2P', caller: b, callee: a, result: { ...result('P', 'FP'), testDate: '2026-10-20' } }],
   });
   await ctx.pool.query("UPDATE vrs_scenarios SET in_scope = false WHERE kind = 'VM'");
-  await importIpctsCalls(ctx.pool, {
+  await businessFor(ctx.pool).imports.ipctsCalls({
     cycleName: 'Dec 2026',
     calls: [
       { testCallNumber: 1, owners: ['Tony'], reviewer: null, calledAt: null, clipName: 'x', service: { key: 's' }, caId: null, callStatus: 'good', issue: null, switchToCa: null, notes: null },

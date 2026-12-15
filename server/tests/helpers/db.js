@@ -1,5 +1,5 @@
-const { createPool } = require('../../src/db/pool');
-const { migrate } = require('../../src/db/migrate');
+const { createPool } = require('../../src/dal/db');
+const { migrate } = require('../../src/dal/migrate');
 
 const TEST_DB = process.env.TEST_DATABASE_URL || 'postgres://postgres@localhost:5432/ntlroc_test';
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-const { createPool } = require('../src/db/pool');
-const { migrate } = require('../src/db/migrate');
+const { createPool } = require('../src/dal/db');
+const { migrate } = require('../src/dal/migrate');
 
 (async () => {
   const pool = createPool();
