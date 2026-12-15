@@ -1,4 +1,7 @@
-# Local services for development: Postgres for data and the audit log, Redis for sessions and live activity.
+# The whole stack: Postgres for data and the audit log, Redis for sessions and live activity,
+# and the app (API + React client) on http://localhost:8080.
+#   docker compose up -d --build           # everything
+#   docker compose up -d postgres redis    # just the services, for `npm run dev`
 services:
   postgres:
     image: postgres:16
@@ -10,9 +13,37 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ntlroc -d ntlroc"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
   redis:
     image: redis:7
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    image: ntlroc-matrix:local
+    environment:
+      DATABASE_URL: postgres://ntlroc:ntlroc@postgres:5432/ntlroc
+      REDIS_URL: redis://redis:6379
+      # Loads made-up demo people and cycles on start. Set to "false" once you import real sheets.
+      SEED_DEMO: "true"
+    ports:
+      - "8080:4000"
+    volumes:
+      # Drop Drive .xlsx exports here to import them inside the container.
+      - ./data:/app/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 volumes:
   pgdata:

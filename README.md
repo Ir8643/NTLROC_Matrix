@@ -38,7 +38,25 @@ Sign-in is "pick your name", meant for a lab PC on the team's own network. Add p
 
 The audit trail is written by a database trigger, so nothing can change a tracked row without leaving a record. The API sets the acting user per transaction (`withTransaction(pool, userId, fn)`).
 
-## Getting started
+## Run it in Docker
+
+The quickest way to poke around. Needs only Docker.
+
+```sh
+docker compose up -d --build
+```
+
+Open http://localhost:8080 and pick a name to sign in (Enzo R is the admin). On start the app container applies migrations and, because `SEED_DEMO` is `true` in `docker-compose.yml`, loads made-up demo data: four people, a VRS cycle (60 scenarios, 36 tested) and an IP CTS cycle (18 calls). Seeding again changes nothing.
+
+To load a real sheet instead, put the `.xlsx` export in `data/` and run the importer inside the container:
+
+```sh
+docker compose exec app node server/scripts/import.js vrs --cycle SeptDec2026 --file data/RIT_LongFormTable_SeptDec_Matrix_09142026.xlsx
+```
+
+`docker compose down` stops everything and keeps the data; `docker compose down -v` also wipes the database.
+
+## Getting started (development)
 
 Requires Node 22 and either Docker or local PostgreSQL 16 and Redis 7.
 
